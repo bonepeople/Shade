@@ -6,13 +6,14 @@ import androidx.shade.util.CacheBox
 import com.bonepeople.android.widget.util.AppGson
 
 internal object EarthTimeDataMigrate {
+    private const val DATA_ID = "androidx.shade.EarthTime.migration"
     private const val TIME_OFFSET = "androidx.shade.EarthTime.offset"
     private const val TIME_LAST = "androidx.shade.EarthTime.lastTime"
     private const val TIME_LOCAL = "androidx.shade.EarthTime.localTime"
 
     suspend fun migrateData() {
         DataMigrateUtil.migrate(
-            dataId = EarthTimeEngine.TIME_SNAPSHOT,
+            dataId = DATA_ID,
             migrateList = listOf(MigrateInfo1),
         )
     }

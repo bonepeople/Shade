@@ -38,4 +38,7 @@ internal interface LogBoxDao {
         nextRetryAt: Long,
         lastError: String,
     ): Int
+
+    @Query("SELECT MIN(nextRetryAt) FROM log_box")
+    suspend fun nextDueAt(): Long?
 }

@@ -10,6 +10,7 @@ internal object LogBoxRepository {
     private const val RETRY_MAX_MILLIS = 6 * 60 * 60 * 1000L
     private const val MAX_RETRY_EXPONENT = 10
     private const val MAX_ERROR_LENGTH = 512
+    private const val RETENTION_MILLIS = 7 * 24 * 60 * 60 * 1000L
 
     private val dao: LogBoxDao
         get() = LogBoxDatabase.get(ApplicationHolder.app).logBoxDao()
@@ -51,6 +52,14 @@ internal object LogBoxRepository {
 
     fun errorSummary(code: Int, message: String): String {
         return "code=$code, message=$message".take(MAX_ERROR_LENGTH)
+    }
+
+    fun isExpired(entity: LogBoxEntity, now: Long): Boolean {
+        return now >= entity.createdAt && now - entity.createdAt >= RETENTION_MILLIS
+    }
+
+    suspend fun nextWakeAt(): Long? {
+        return dao.nextDueAt()
     }
 
     private const val INSERT_IGNORED = -1L

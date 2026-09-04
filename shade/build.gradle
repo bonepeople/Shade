@@ -72,6 +72,9 @@ dependencies {
     implementation("androidx.room:room-ktx:2.5.2")
     ksp("androidx.room:room-compiler:2.5.2")
 
+    // WorkManager https://developer.android.com/topic/libraries/architecture/workmanager
+    implementation("androidx.work:work-runtime-ktx:2.9.0")
+
     // AppStartup https://developer.android.google.cn/topic/libraries/app-startup?hl=zh-cn
     implementation("androidx.startup:startup-runtime:1.1.1")
 }

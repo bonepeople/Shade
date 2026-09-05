@@ -12,6 +12,7 @@ import android.widget.Toast
 import androidx.core.content.getSystemService
 import androidx.shade.data.Config
 import androidx.shade.data.ConfigRequest
+import androidx.shade.internal.logbox.LogBoxScheduler
 import androidx.shade.internal.time.EarthTimeDataMigrate
 import androidx.shade.net.DNSChecker
 import androidx.shade.net.Remote
@@ -169,6 +170,7 @@ object Protector {
         override fun create(context: Context): Protector {
             runBlocking { EarthTimeDataMigrate.migrateData() }
             context.registerReceiver(TimeChangeReceiver(), IntentFilter("android.intent.action.TIME_SET"))
+            LogBoxScheduler.initialize(context)
             register()
             return Protector
         }

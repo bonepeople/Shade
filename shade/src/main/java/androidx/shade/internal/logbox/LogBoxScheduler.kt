@@ -16,16 +16,14 @@ import com.bonepeople.android.widget.CoroutinesHolder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 internal object LogBoxScheduler {
     private const val WORK_NAME = "androidx.shade.logbox"
+    private const val SERIAL_NAME = "androidx.shade.LogBoxScheduler"
     private const val TARGET_TAG_PREFIX = "androidx.shade.logbox.target:"
     private const val ENQUEUED_AT_TAG_PREFIX = "androidx.shade.logbox.enqueued-at:"
-    private val reconcileMutex = Mutex()
 
     fun initialize(context: Context) {
         val appContext = context.applicationContext
@@ -45,7 +43,7 @@ internal object LogBoxScheduler {
     }
 
     suspend fun scheduleNext(context: Context) {
-        reconcileMutex.withLock {
+        CoroutinesHolder.runSerial(SERIAL_NAME) {
             reconcile(context.applicationContext, LogBoxRepository.nextWakeAt())
         }
     }

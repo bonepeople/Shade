@@ -5,7 +5,7 @@ import java.time.format.DateTimeFormatter
 plugins {
     id 'com.android.library'
     id 'kotlin-android'
-    id 'com.google.devtools.ksp' version '1.8.22-1.0.11'
+    id 'com.google.devtools.ksp' version '1.9.25-1.0.20'
     id 'maven-publish'
 }
 
@@ -58,11 +58,13 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7'
 
     // AndroidWidget https://github.com/bonepeople/AndroidWidget
-    api 'com.github.bonepeople:AndroidWidget:1.7.4'
+    api 'com.github.bonepeople:AndroidWidget:1.7.5'
 
-    compileOnly('com.github.bonepeople:AndroidBase:1.7.0') {
+    compileOnly('com.github.bonepeople:AndroidBase:1.7.5') {
         transitive = false
     }
+    compileOnly 'com.geyifeng.immersionbar:immersionbar:3.2.2'
+    compileOnly 'com.geyifeng.immersionbar:immersionbar-ktx:3.2.2'
 
     // Ktor CIO https://ktor.io/docs/client-engines.html
     implementation("io.ktor:ktor-client-cio:2.2.4")

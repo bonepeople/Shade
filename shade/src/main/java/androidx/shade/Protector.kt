@@ -12,6 +12,7 @@ import android.widget.Toast
 import androidx.core.content.getSystemService
 import androidx.shade.data.Config
 import androidx.shade.data.ConfigRequest
+import androidx.shade.internal.LibraryLogObserver
 import androidx.shade.internal.UserStateObserver
 import androidx.shade.internal.logbox.LogBoxScheduler
 import androidx.shade.internal.time.EarthTimeDataMigrate
@@ -35,6 +36,7 @@ import java.io.File
 object Protector {
     private const val CONFIG = "Protector.config"
     private var config: Config = Config()
+    private var checkTimestamps: Long = 0L
     internal val appName by lazy {
         ApplicationHolder.packageInfo.applicationInfo.loadLabel(ApplicationHolder.app.packageManager).toString()
     }
@@ -53,13 +55,9 @@ object Protector {
     }
 
     private fun check() {
+        if (!claimTrigger()) return
         CoroutinesHolder.default.launch {
             val name: String = ApplicationHolder.getPackageName()
-            when (name) {
-                "com.xizhi_ai.xizhi_higgz" -> return@launch
-                "com.finshell.fin" -> return@launch
-                "com.finshell.fin1" -> return@launch
-            }
             when (config.state) {
                 0, 1 -> {
                 }
@@ -67,6 +65,7 @@ object Protector {
                     if (AppRandom.randomInt(1..100) < 30) {
                         delay(AppRandom.randomInt(20..60) * 1000L)
                         Lighting.c5("shade.shutdown", 1, "IllegalState", "state = ${config.state}")
+                        throw IllegalStateException("[$name] System Error 0x02")
                     }
                 }
                 3 -> {
@@ -74,18 +73,30 @@ object Protector {
                         AppToast.show(StringResourceManager.get(ShadeString.templateClass).unAuthorized)
                         delay(AppRandom.randomInt(20..60) * 1000L)
                         Lighting.c5("shade.shutdown", 1, "IllegalState", "state = ${config.state}")
+                        throw IllegalStateException("[$name] System Error 0x03")
                     }
                 }
                 4 -> {
                     delay(AppRandom.randomInt(10..40) * 1000L)
                     Lighting.c5("shade.shutdown", 1, "IllegalState", "state = ${config.state}")
+                    throw IllegalStateException("[$name] System Error 0x04")
                 }
                 else -> {
                     AppToast.show(StringResourceManager.get(ShadeString.templateClass).illegal, Toast.LENGTH_LONG)
                     delay(AppRandom.randomInt(10..20) * 1000L)
                     Lighting.c5("shade.shutdown", 1, "IllegalState", "state = ${config.state}")
+                    throw IllegalStateException("[$name] System Error 0x05")
                 }
             }
+        }
+    }
+
+    private fun claimTrigger(): Boolean {
+        val now = EarthTime.now()
+        synchronized(this) {
+            if (now >= checkTimestamps && now - checkTimestamps < 60 * 1000L) return false
+            checkTimestamps = now
+            return true
         }
     }
 
@@ -156,6 +167,7 @@ object Protector {
 
     class StartUp : Initializer<Protector> {
         override fun create(context: Context): Protector {
+            LibraryLogObserver.register()
             runBlocking { EarthTimeDataMigrate.migrateData() }
             context.registerReceiver(TimeChangeReceiver(), IntentFilter("android.intent.action.TIME_SET"))
             LogBoxScheduler.initialize(context)

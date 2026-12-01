@@ -32,11 +32,12 @@ internal class LogBoxWorker(
                 }
 
                 val request = try {
-                    AppGson.toObject<LogRequest>(entity.payload)
+                    AppGson.toObject<LogRequest>(LogBoxCrypto.decrypt(entity.payload))
                 } catch (exception: CancellationException) {
                     throw exception
                 } catch (exception: Exception) {
                     LogBoxRepository.delete(entity.eventId)
+                    InternalLogUtil.warn("LogBox dropped unreadable event => id=${entity.eventId}, cause=${exception.javaClass.simpleName}")
                     continue
                 }
 

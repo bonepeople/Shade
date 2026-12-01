@@ -20,7 +20,7 @@ internal object LogBoxRepository {
         return dao.insert(
             LogBoxEntity(
                 eventId = request.id,
-                payload = AppGson.toJson(request),
+                payload = LogBoxCrypto.encrypt(AppGson.toJson(request)),
                 createdAt = now,
                 nextRetryAt = now,
             )

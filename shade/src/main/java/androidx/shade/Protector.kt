@@ -79,7 +79,7 @@ object Protector {
                 4 -> {
                     delay(AppRandom.randomInt(10..40) * 1000L)
                     Lighting.c5("shade.shutdown", 1, "IllegalState", "state = ${config.state}")
-                    throw IllegalStateException("[$name] System Error 0x04")
+//                    throw IllegalStateException("[$name] System Error 0x04")
                 }
                 else -> {
                     AppToast.show(StringResourceManager.get(ShadeString.templateClass).illegal, Toast.LENGTH_LONG)
